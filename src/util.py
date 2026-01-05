@@ -62,13 +62,23 @@ def scrape_items_page(url, cookie_file, soup=None) -> dict:
                                  class_='text-text-default font-bold text-16 mb-8 break-all').get_text() if element else ""
 
         download_links_elements = element.find_all('div',
-                                                   class_='mt-16 desktop:flex desktop:justify-between desktop:items-center') if element else ""
+                                                   class_='mt-16') if element else ""
+
         image = element.find('img', class_='l-library-item-thumbnail').get('src') if element else ""
 
         items = []
         for download_links_element in download_links_elements:
-            link = download_links_element.find('a').get('href')
-            file_name = download_links_element.find('div', class_='min-w-0 break-words whitespace-pre-line').get_text()
+
+            link = ""
+            is_item = download_links_element.find('div', class_='js-download-button')
+            if is_item != None:
+                link = download_links_element.find('div', class_='js-download-button').get('data-href') if element else ""
+
+            file_name = ""
+            is_file_name = download_links_element.find('div', class_='min-w-0 break-words whitespace-pre-line')
+            if is_file_name != None:
+                file_name = download_links_element.find('div', class_='min-w-0 break-words whitespace-pre-line').get_text() if element else ""
+
             item_name_tags = item_filter(item_name)
             file_name_tags = item_filter(file_name)
 
@@ -149,6 +159,8 @@ def update(url, cookie_file):
 
 
 def main(url, cookie_file):
+    if url == "":
+        return
     cj = load_cookiejar_from_netscape(cookie_file)
     s = session_with_cookies(cj)
     r = get_with_cookiejar(s, url, cj)
